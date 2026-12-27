@@ -112,7 +112,14 @@ xcrun simctl install booted SermonSet.app
 xcrun simctl launch booted com.gazhenko.sermonset
 ```
 
-Tests: `scripts/dev.sh test` runs the core suite; `xcodebuild … -only-testing:SermonSetUITests test` runs the UI journeys.
+For a quick check of core changes on macOS 26 or later, run `scripts/dev.sh test-host`.
+This runs the local Swift package without generating the Xcode project or booting a simulator.
+To focus on one suite and limit compilation to two jobs, use
+`scripts/dev.sh test-host --filter ProcessingTests -j 2`.
+
+Run `scripts/dev.sh test` for the iOS Simulator core suite and
+`xcodebuild … -only-testing:SermonSetUITests test` for the UI journeys.
+Keep those checks for iOS validation because host builds exclude iOS-specific code.
 
 ## Pilot
 

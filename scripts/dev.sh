@@ -28,6 +28,9 @@ boot() {
 case "$ACTION" in
   generate) generate ;;
   build) generate; xcode build ;;
+  test-host)
+    swift test --package-path Packages/SermonSetCore "$@" 2>&1 | tee "$ROOT/build/logs-core/test-host-$STAMP.log"
+    ;;
   test) generate; boot; xcode test ;;
   run)
     generate; xcode build; boot
@@ -39,5 +42,5 @@ case "$ACTION" in
     mkdir -p "$(dirname "$1")"
     xcrun simctl io "$SIM_UDID" screenshot "$1"
     ;;
-  *) echo 'Usage: scripts/dev.sh {generate|build|test|run [launch args…]|screenshot <png>}' ;;
+  *) echo 'Usage: scripts/dev.sh {generate|build|test-host [swift test args…]|test|run [launch args…]|screenshot <png>}' ;;
 esac
