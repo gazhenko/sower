@@ -175,3 +175,19 @@ This establishes compilation, file readability, and the runtime asset blocker; i
 The 30-second live segment interval is a nominal recovery design, not a measured crash-proof guarantee. Finalization temporarily needs disk space for both segments and the final original, and AAC concatenation decodes/re-encodes captured segments once. The provided sample text currently narrates to 88–105 seconds; original fixture content was preserved. AI citation validity is tested structurally, not as proof of semantic truth. Draft insights remain reviewable. No cloud fallback, public uploads, real trading, analytics, or enhancement implementation was added.
 
 The ownership boundary was retained: core/package, project generation, scripts, support plist, and backend documentation were edited; Claude's app/views/components/asset catalog/source fixture/UI tests were not edited by Codex. Public additions and operational details are in `docs/prototype/CORE-NOTES.md`.
+
+## Host test workflow, December 26, 2026
+
+The following checks ran on macOS with Swift 6.3.3. The host action uses the local
+SermonSetCore package and keeps logs in `build/logs-core/`.
+
+| Command | Result |
+| --- | --- |
+| `bash -n scripts/dev.sh` | Passed. |
+| `swift test --package-path Packages/SermonSetCore -j 2` | Baseline passed all 37 tests. |
+| `scripts/dev.sh test-host --filter ProcessingTests -j 2` | Passed all 13 processing tests. |
+| `scripts/dev.sh test-host -j 2` | Passed all 37 tests in three suites. |
+| `scripts/dev.sh test-host --deliberately-invalid-flag` | Exited with an error as expected and saved a log. |
+
+This change leaves the Simulator action in place. No Simulator or physical iPhone
+checks were run for the host workflow.
