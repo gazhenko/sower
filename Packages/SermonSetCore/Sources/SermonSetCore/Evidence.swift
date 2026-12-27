@@ -80,15 +80,20 @@ public struct ExtractiveInsightsAdapter: Sendable {
     public init() {}
     public func generate(transcript: Transcript, moments: [MarkedMoment]) -> SermonInsights {
         let eligible = transcript.segments.indices.filter { transcript.segments[$0].isFinal && !transcript.segments[$0].text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        let ranked = eligible.sorted { a, b in
-            func score(_ index: Int) -> Double {
-                let segment = transcript.segments[index]
-                let marked = moments.contains { $0.audioAssetID == nil || $0.audioAssetID == transcript.audioAssetID ? ($0.time >= segment.start && $0.time <= segment.end) : false }
-                return (marked ? 10 : 0) + segment.confidence
-            }
-            return score(a) == score(b) ? a < b : score(a) > score(b)
+        let marks = moments.filter { $0.audioAssetID == nil || $0.audioAssetID == transcript.audioAssetID }.map(\.time)
+        // Score each eligible segment once. Inserting after ties preserves transcript order.
+        var best: [(index: Int, score: Double)] = []
+        for index in eligible {
+            let segment = transcript.segments[index]
+            let marked = marks.contains { $0 >= segment.start && $0 <= segment.end }
+            let score = (marked ? 10 : 0) + segment.confidence
+            let position = best.firstIndex { $0.score < score } ?? best.count
+            guard position < 3 else { continue }
+            best.insert((index, score), at: position)
+            if best.count > 3 { best.removeLast() }
         }
-        let takeaways = ranked.prefix(3).map { index in
+        let takeaways = best.map { candidate in
+            let index = candidate.index
             let evidence = EvidenceValidator.range(transcript: transcript, indexes: [index])!
             return Takeaway(text: transcript.segments[index].text, evidence: evidence, isLowEvidence: EvidenceValidator.isLowEvidence(evidence, transcript: transcript))
         }

@@ -168,6 +168,19 @@ This establishes compilation, file readability, and the runtime asset blocker; i
 
 **Attributed observation from Claude's Simulator UI run, reported in the follow-up:** `generateInsights` using Apple Foundation Models on-device produced three takeaways with valid evidence timestamps, a low-evidence flag, and an outline from the “Breakfast on the Shore” sample transcript. Codex did not independently repeat that inference run. It demonstrates the reported model path on Simulator with a fixture transcript; it does not validate live speech transcription or physical-iPhone inference quality.
 
+## Extractive takeaway ranking, December 26, 2026
+
+On macOS with Swift 6.3.3, `swift test --package-path Packages/SermonSetCore -j 2`
+passed all 38 tests. The new test checks equal scores, marks on both segment
+boundaries, marks for another recording, and outline order.
+
+For a local timing check, `swift test --package-path Packages/SermonSetCore --filter PerfFixture -j 2`
+ran a temporary synthetic fixture in debug mode. It generated extractive insights
+three times for 1,000 consecutive three-second segments and 50 marks. Median
+process CPU time measured with `clock()` fell from 1.667 seconds to 0.0078 seconds.
+Both versions returned the same takeaway and outline texts. This measurement
+covers the fallback on a Mac. No Simulator or physical iPhone checks were run.
+
 ## Remaining evidence limits
 
 **Blocked / not executed on physical iPhone:** Data Protection enforcement before/after unlock, actual microphone capture, Bluetooth/USB route quality, real phone-call recovery, lock-screen/background endurance, low-space exhaustion, long-session recovery loss bounds, battery/heat/memory, SpeechAnalyzer accuracy/time alignment, and Foundation Models inference quality. These require an authorized physical-device run; this assignment used the designated simulator and macOS host, without release signing.

@@ -74,6 +74,24 @@ import Testing
         #expect(result.takeaways.allSatisfy { point in transcript.segments.contains { $0.isFinal && $0.text == point.text } })
         #expect(result.transcriptRevision == transcript.revision && result.transcriptChecksumSHA256 != nil)
     }
+    @Test func fallbackKeepsTheFirstThreeTiesAndIgnoresOtherRecordings() {
+        var transcript = fixture()
+        transcript.segments = (0..<6).map { index in
+            let start = Double(index) * 5
+            return TranscriptSegment(start: start, end: start + 4, text: "Part \(index)", confidence: 0.8)
+        }
+        let marks = [
+            MarkedMoment(sermonID: transcript.sermonID, audioAssetID: UUID(), time: 17),
+            MarkedMoment(sermonID: transcript.sermonID, time: 24),
+            MarkedMoment(sermonID: transcript.sermonID, audioAssetID: transcript.audioAssetID, time: 25)
+        ]
+        let adapter = ExtractiveInsightsAdapter()
+        let unmarked = adapter.generate(transcript: transcript, moments: [])
+        #expect(unmarked.takeaways.map(\.text) == ["Part 0", "Part 1", "Part 2"])
+        let marked = adapter.generate(transcript: transcript, moments: marks)
+        #expect(marked.takeaways.map(\.text) == ["Part 4", "Part 5", "Part 0"])
+        #expect(marked.outline.map(\.title) == ["Part 0", "Part 3", "Part 5"])
+    }
     @Test func generatedClaimsDropInvalidCitationsAndInventedQuotes() {
         let transcript = fixture()
         let output = ModelChunk(suggestedTitle: "Peace and service", takeaways: [
